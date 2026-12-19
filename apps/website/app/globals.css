@@ -125,3 +125,16 @@ main:has(.cube-hero) .studio-flow #contact{display:block;min-height:600px}
 @media(max-width:800px){.studio-heading,.studio-about-layout{grid-template-columns:1fr;gap:22px}.studio-projects{grid-template-columns:1fr}.studio-gym{margin-top:0}.studio-project{min-height:480px}.studio-phase-grid{grid-template-columns:1fr 1fr}.studio-phase-grid article:nth-child(2){border-right:0}.studio-phase-grid article:nth-child(-n+2){border-bottom:1px solid #ffffff28}.studio-phase-grid article:nth-child(3){padding-left:0}.studio-service-list summary{grid-template-columns:30px 1fr 24px;gap:10px}.studio-service-tag{display:none}.studio-service-body{padding-left:40px}.studio-about-mark{margin-top:55px}.studio-contact-links{grid-template-columns:1fr}}
 @media(max-width:600px){main:has(.cube-hero) .studio-flow>section{padding:78px 5vw}.studio-flow h2,.studio-flow #industries .section-head h2{font-size:clamp(42px,11vw,65px)}.studio-heading{margin-bottom:36px}.studio-project{min-height:390px}.studio-project-title h3,.studio-gym .studio-project-title h3{font-size:clamp(58px,15vw,90px)}.studio-service-body{display:block}.studio-service-body a{margin-top:14px}.studio-phase-grid article{min-height:220px;padding:18px 12px}.studio-phase-grid p{font-size:12px}.studio-about-mark{font-size:14vw}.studio-contact-inner{margin-top:40px}.studio-contact-inner h2{font-size:clamp(50px,13vw,80px)}.studio-contact-links a{padding:19px}.studio-project-top,.studio-project-foot{font-size:8px}.studio-flow #industries .nx-sub{margin-top:65px}.studio-grain{opacity:.09}}
 @media(prefers-reduced-motion:reduce){.studio-lightfield{transform:none;will-change:auto}.nx-artwork{transition:none}}
+
+/* Compositor-first motion tuning */
+.studio-lightfield{transform:none;will-change:auto;background:radial-gradient(ellipse at 19% 84%,#ab321c44,transparent 44%),#080709}
+.studio-light-layer{position:absolute;inset:0;will-change:opacity;pointer-events:none}
+.studio-flow .studio-grain{display:none}
+main:has(.cube-hero) nav{backdrop-filter:none;background:#080609f5}
+main:has(.cube-hero) .cta{backdrop-filter:none}
+main:has(.cube-hero) .flashlight{display:none}
+main:has(.cube-hero) .reveal{transition:opacity .65s cubic-bezier(.2,.8,.2,1) var(--delay,0ms),translate .65s cubic-bezier(.2,.8,.2,1) var(--delay,0ms);translate:0 18px}
+main:has(.cube-hero) .reveal.revealed{translate:0 0}
+main:has(.cube-hero) .nx-industries .nx-scroll{overscroll-behavior:contain}
+@media(max-width:700px){.studio-light-layer{will-change:auto}}
+[data-lite=true] .studio-flow .reveal{opacity:1;translate:0 0}
