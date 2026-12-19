@@ -22,3 +22,8 @@ export default function ControlAnnouncement(){
  if(!data?.announcement_enabled||!data.announcement||dismissed===data.updated_at)return null;
  return <aside role="status" style={{position:'fixed',zIndex:10000,bottom:'calc(94px + env(safe-area-inset-bottom, 0px))',left:'50%',transform:'translateX(-50%)',width:'min(92vw, 540px)',padding:'12px 16px',border:'1px solid #ad8aff66',borderRadius:14,background:'#101218',color:'#f5f5f5',boxShadow:'0 8px 35px #0008',display:'flex',alignItems:'center',gap:12,fontFamily:'system-ui',fontSize:14}}><span style={{color:'#ad8aff',fontSize:10,letterSpacing:1}}>UPDATE</span><span style={{flex:1,overflowWrap:'anywhere'}}>{data.announcement}</span><button type="button" aria-label="Dismiss announcement" onClick={()=>setDismissed(data.updated_at)} style={{background:'transparent',border:0,color:'#fff',fontSize:22,padding:'2px 6px',cursor:'pointer'}}>×</button></aside>;
 }
+
+export async function submitEnquiry(payload){
+ const r=await fetch(new URL('/functions/v1/nexovate-enquiry',URL_VALUE),{method:'POST',headers:{apikey:PUBLIC_KEY,Authorization:'Bearer '+PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
+ if(!r.ok||!(await r.json()).ok)throw Error('Unable to send your enquiry. Please email or WhatsApp us instead.');
+}
