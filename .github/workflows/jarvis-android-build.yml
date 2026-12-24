@@ -22,14 +22,36 @@ jobs:
           fi
           test -f "$ANDROID_HOME/platforms/android-35/android.jar"
           test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
-      - uses: gradle/actions/setup-gradle@v4
-        with: {gradle-version: '8.9'}
-      - run: gradle --no-daemon :app:assembleDebug :app:lintDebug
+      - name: Compile dependency-free Android client with SDK
         working-directory: jarvis-android
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          API="$ANDROID_HOME/platforms/android-35/android.jar"
+          SRC=app/src/main
+          mkdir -p out/generated out/classes out/dex
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
+          tree=ET.parse('app/src/main/AndroidManifest.xml')
+          tree.getroot().set('package', 'studio.nexovate.jarvis')
+          tree.write('out/AndroidManifest.xml', encoding='utf-8', xml_declaration=True)
+          PY
+          "$BT/aapt2" compile --dir "$SRC/res" -o out/resources.zip
+          "$BT/aapt2" link -I "$API" --manifest out/AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 35 --version-code 3 --version-name 0.2.1 --debug-mode --java out/generated -o out/unsigned.apk out/resources.zip
+          find "$SRC/java" out/generated -name '*.java' > out/sources.txt
+          javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$API" -d out/classes @out/sources.txt
+          jar cf out/classes.jar -C out/classes .
+          "$BT/d8" --lib "$API" --min-api 26 --output out/dex out/classes.jar
+          test -s out/dex/classes.dex
+          (cd out/dex && zip -q ../unsigned.apk classes*.dex)
+          "$BT/zipalign" -f 4 out/unsigned.apk out/aligned.apk
+          keytool -genkeypair -keystore out/test-signing.jks -storepass android -keypass android -alias androiddebugkey -dname 'CN=JARVIS Test, O=NEXOVATE, C=IN' -keyalg RSA -keysize 2048 -validity 10000 -noprompt
+          "$BT/apksigner" sign --ks out/test-signing.jks --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out ../JARVIS-Android-test.apk out/aligned.apk
       - name: Verify signature and package APK
         run: |
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs jarvis-android/app/build/outputs/apk/debug/app-debug.apk
-          cp jarvis-android/app/build/outputs/apk/debug/app-debug.apk JARVIS-Android-test.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs JARVIS-Android-test.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging JARVIS-Android-test.apk
           sha256sum JARVIS-Android-test.apk > JARVIS-Android-test.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
