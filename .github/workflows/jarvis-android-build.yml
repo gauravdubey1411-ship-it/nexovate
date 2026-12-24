@@ -1,0 +1,33 @@
+name: Build JARVIS Android
+on:
+  push:
+    branches: ['jarvis/android-build-v021']
+    paths: ['jarvis-android/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.9'}
+      - run: gradle --no-daemon :app:assembleDebug :app:lintDebug
+        working-directory: jarvis-android
+      - name: Verify signature and package APK
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs jarvis-android/app/build/outputs/apk/debug/app-debug.apk
+          cp jarvis-android/app/build/outputs/apk/debug/app-debug.apk JARVIS-Android-test.apk
+          sha256sum JARVIS-Android-test.apk > JARVIS-Android-test.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-Android-test
+          path: |
+            JARVIS-Android-test.apk
+            JARVIS-Android-test.apk.sha256
+          if-no-files-found: error
