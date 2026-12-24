@@ -1,8 +1,0 @@
-'use client';
-import {createClient} from '@supabase/supabase-js';
-import {useEffect,useState} from 'react';
-const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const db=url&&key?createClient(url,key):null;
-export function useSession(){const [session,setSession]=useState(null),[ready,setReady]=useState(false);useEffect(()=>{if(!db){setReady(true);return}db.auth.getSession().then(({data})=>{setSession(data.session);setReady(true)});const {data}=db.auth.onAuthStateChange((_event,s)=>{setSession(s);setReady(true)});return()=>data.subscription.unsubscribe()},[]);return {session,ready}}
-export function Login({owner=false}){const [message,setMessage]=useState(''),[busy,setBusy]=useState(false);async function submit(e){e.preventDefault();const f=new FormData(e.currentTarget);setBusy(true);try{const credentials={email:String(f.get('email')),password:String(f.get('password'))};const {error}=!owner&&e.nativeEvent.submitter?.value==='signup'?await db.auth.signUp(credentials):await db.auth.signInWithPassword(credentials);setMessage(error?error.message:'Check your email if verification is required.')}catch(e){setMessage(e.message)}finally{setBusy(false)}}return <form onSubmit={submit}><h2>{owner?'Owner sign in':'Customer account'}</h2><label>Email<input name="email" type="email" required autoComplete="email"/></label><label>Password<input name="password" type="password" minLength={8} required autoComplete="current-password"/></label><button disabled={busy}>Sign in</button>{!owner&&<button disabled={busy} value="signup">Create account</button>}<p role="status">{message}</p></form>}
-export {db};
